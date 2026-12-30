@@ -46,6 +46,7 @@ const label=c=>/\d/.test(c)?c:'';
 $('gStrip').innerHTML=ORG.map((o,i)=>`<div style="--c:${EL[o.el].c}">${App.cell(o,`<small>${String((3+i*2)%24).padStart(2,'0')}</small>`)}</div>`).join('')+'<s></s>';
 const segs=[...$('gStrip').querySelectorAll('div')],hand=$('gStrip').querySelector('s');
 const nowMin=()=>{const d=new Date;return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
+let coat=0;try{const v=parseFloat(localStorage.getItem('qi:coat'));if([0,.45,1].includes(v))coat=v}catch{}
 let E=null,human=null,loading=false,mode='now',min=nowMin(),cur=-1,frac=0,all=false,sel=null,home=null,prog=0,rub=0,rubbing=false,happy=0,done=new Set,blink=3,slow=[],lastP=null,side=1;
 const set=m=>{mode=m;$('gNowB').setAttribute('aria-pressed',m==='now');$('gPlay').setAttribute('aria-pressed',m==='play');$('gPlay').textContent=m==='play'?'Pause':'Play day'};
 const h12=h=>{h%=24;return((h%12)||12)+(h<12?' am':' pm')};
@@ -82,18 +83,19 @@ function ring(){let r=$('fx').querySelector('.ring');if(!sel||(!rubbing&&prog<.0
 const script=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=no;document.head.append(e)});
 async function wake(){if(E||loading)return;loading=true;$('stage2').innerHTML='<p id="load">Calling Mochi…</p>';
   try{if(!window.DOG_DATA)await script('doganatomy.js');await new Promise(r=>setTimeout(r,30));
-    E=App.startEngine({data:window.DOG_DATA,info:X,stage:'stage2',half:[6.3,7.6],home:[0,.1,-.1],close:{zoom:2,tgt:[0,.2,.4]},coat:true,onPoint:open,label:'Mochi, a furry brown, tan and white Lapphund'});E.hold=true;E.run()}
+    E=App.startEngine({data:window.DOG_DATA,info:X,stage:'stage2',half:[6.3,7.6],home:[0,.1,-.1],close:{zoom:2,tgt:[0,.2,.4]},coat:true,onPoint:open,label:'Mochi, a furry brown, tan and white Lapphund'});E.hold=true;E.coat=coat;E.fur.u.coat.value=coat;E.run()}
   catch(e){console.error(e);E=null;$('stage2').innerHTML='<p id="load">Mochi didn’t come this time. Close this section and try again.</p>'}
   loading=false;if(App.mode==='dog'&&E)show()}
-function show(){human=human||App.E;human.hold=true;App.E=E;E.hold=false;E.size();E.whole();look();marks();setCoat(E.coat)}
-const setCoat=v=>{$('gCoat').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v));if(E)E.coat=v};
+function show(){human=human||App.E;human.hold=true;App.E=E;E.hold=false;E.size();E.whole();look();marks();setCoat(coat)}
+const setCoat=v=>{$('gCoat').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v));coat=v;if(E)E.coat=v;try{localStorage.setItem('qi:coat',v)}catch{}};
+setCoat(coat);
 App.modes.dog={get E(){return E},open,close,setTime(m,md){min=m;set(md||'held');tick()},tag:()=>'Traditional model',note:'Channels on dogs are adapted from the human ones, and schools differ on them. Spots are approximate.',
  enter(){$('stage').hidden=true;$('stage2').hidden=false;App.paint(EL[ORG[cur].el]);if(E)show();else{App.E.hold=true;human=App.E;wake()}},
  leave(){close(true);$('fx').replaceChildren();$('stage').hidden=false;$('stage2').hidden=true;if(E)E.hold=true;App.E=human||App.E;App.E.hold=false;App.E.size()},
  frame(dt,t){const W=E.want,o=ORG[cur];if(mode==='now')min=nowMin();else if(mode==='play'&&!sel)min=(min+dt*18)%1440;tick();
   W.org[o.k]={on:sel?.35:.95};W.ch[o.k]={on:sel?.35:1,head:frac};W.feed=o.k;W.all=all?1:0;E.showCh=E.coat>.9?0:1;E.near=null;if(sel){const k=E.sel.k;W.ch[k]=W.ch[k]||{on:.4}}
   const u=E.fur.u;rub=Math.max(0,rub-dt*.9);const active=rubbing&&rub>0;if(active){prog+=dt/6;if(prog>=1)rubbed()}else if(!rubbing)prog=Math.max(0,prog-dt*.08);
-  u.rk.value+=((rubbing?1:0)-u.rk.value)*Math.min(1,dt*9);happy=Math.max(0,happy-dt);const glad=happy>0?1:active?.65:0;wagA+=((.07+.5*glad)-wagA)*Math.min(1,dt*3);wagP+=dt*(2.2+10*glad);if(!still)u.wag.value=Math.sin(wagP)*wagA;
+  u.rk.value+=((rubbing?1:0)-u.rk.value)*Math.min(1,dt*9);happy=Math.max(0,happy-dt);const glad=happy>0?1:active?.65:0;u.jaw.value+=((happy>0?1:active?.75:0)-u.jaw.value)*Math.min(1,dt*5);wagA+=((.07+.5*glad)-wagA)*Math.min(1,dt*3);wagP+=dt*(2.2+10*glad);if(!still)u.wag.value=Math.sin(wagP)*wagA;
   blink-=dt;if(blink<-.16)blink=2.5+Math.random()*4;const b=Math.max(blink<0?1-Math.abs(blink+.08)/.08:0,active?.5:happy>0?.35:0);for(const e of E.fur.eyes)e.material.uniforms.blink.value+=(b-e.material.uniforms.blink.value)*Math.min(1,dt*22);
   ring();
   // ease off on slower devices: fewer hairs, then fewer pixels

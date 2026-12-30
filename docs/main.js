@@ -4,9 +4,11 @@ App.mode=null;
 App.paint=e=>{const E=App.E;E.bg=e.bg;E.accent=e.c;document.documentElement.style.setProperty('--qi',e.c);document.documentElement.style.setProperty('--bg',e.bg)};
 App.label=()=>{const m=modes[App.mode];$('tag').textContent=m.tag();$('note').textContent=m.note||''};
 // the part of the screen the figure may use
-App.free=()=>{const W=innerWidth,dock=$('dock').offsetHeight,pan=$('panel').getBoundingClientRect();document.documentElement.style.setProperty('--dockh',dock+'px');document.documentElement.style.setProperty('--dock',(W<=640&&App.mode!=='clock'?dock+pan.height:dock)+'px');
+const small=matchMedia('(max-width:640px) and (max-aspect-ratio:13/10)'),side=matchMedia('(min-aspect-ratio:13/10) and (max-height:500px)');
+App.free=()=>{if(side.matches){const s=$('panel').getBoundingClientRect().width;document.documentElement.style.setProperty('--dock','0px');return{l:s,r:0,t:10,b:10}}
+  const phone=small.matches,dock=$('dock').offsetHeight,pan=$('panel').getBoundingClientRect();document.documentElement.style.setProperty('--dockh',dock+'px');document.documentElement.style.setProperty('--dock',(phone&&App.mode!=='clock'?dock+pan.height:dock)+'px');
   const c=$('card'),open=!c.hidden;
-  if(W>640)return{l:pan.width,r:W>1000?(open?352:App.mode==='simulate'?290:0):0,t:58,b:dock+4};
+  if(!phone)return{l:pan.width,r:innerWidth>1000?(open?352:App.mode==='simulate'?290:0):0,t:58,b:dock+4};
   if(open)return{l:0,r:0,t:50,b:dock+c.offsetHeight+6};
   return App.mode==='clock'?{l:0,r:0,t:46+$('clockTop').offsetHeight+8,b:dock+6}:{l:0,r:0,t:50,b:dock+pan.height+6}};
 App.go=name=>{if(!modes[name])name='clock';if(App.mode===name)return;if(App.mode)App.closePoint(true);const old=modes[App.mode];if(old&&old.leave)old.leave();

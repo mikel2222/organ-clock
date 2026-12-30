@@ -30,10 +30,10 @@ const pool=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:accent,trans
 
 /* body: a clean glass shell that can also carry a painted sensation map */
 const body=geo(D.body),nv=body.attributes.position.count,heat=new Float32Array(nv*4);body.setAttribute('heat',new THREE.BufferAttribute(heat,4));
-const wagU=fur?fur.u.wag:{value:0},coatU=fur?fur.u.coat:{value:0},WAG=fur?fur.WAG:'vec3 rig(vec3 p,float w){return p;}';if(fur)body.setAttribute('tw',new THREE.BufferAttribute(new Uint8Array(bytes(D.body.w)),1,true));
-const pre=add(body,new THREE.ShaderMaterial({uniforms:{wag:wagU},colorWrite:false,transparent:true,vertexShader:`attribute float tw;${WAG}void main(){gl_Position=projectionMatrix*(modelViewMatrix*vec4(rig(position,tw),1.));}`,fragmentShader:'void main(){gl_FragColor=vec4(0.);}'}),5);pre.onBeforeRender=()=>R.clearDepth();
+const wagU=fur?fur.u.wag:{value:0},jawU=fur?fur.u.jaw:{value:0},coatU=fur?fur.u.coat:{value:0},WAG=fur?fur.WAG:'vec3 rig(vec3 p,float w){return p;}';if(fur)body.setAttribute('tw',new THREE.BufferAttribute(new Uint8Array(bytes(D.body.w)),1,true));
+const pre=add(body,new THREE.ShaderMaterial({uniforms:{wag:wagU,jaw:jawU},colorWrite:false,transparent:true,vertexShader:`attribute float tw;${WAG}void main(){gl_Position=projectionMatrix*(modelViewMatrix*vec4(rig(position,tw),1.));}`,fragmentShader:'void main(){gl_FragColor=vec4(0.);}'}),5);pre.onBeforeRender=()=>R.clearDepth();
 const heatU={value:1};
-const skin=add(body,new THREE.ShaderMaterial({uniforms:{c:{value:ink},q:{value:accent},hk:heatU,wag:wagU,coat:coatU},transparent:true,depthWrite:false,depthFunc:THREE.LessEqualDepth,
+const skin=add(body,new THREE.ShaderMaterial({uniforms:{c:{value:ink},q:{value:accent},hk:heatU,wag:wagU,jaw:jawU,coat:coatU},transparent:true,depthWrite:false,depthFunc:THREE.LessEqualDepth,
   vertexShader:`attribute vec4 heat;attribute float tw;varying vec4 hh;varying vec3 n,v;${WAG}void main(){hh=heat;vec4 p=modelViewMatrix*vec4(rig(position,tw),1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}`,
   fragmentShader:`varying vec4 hh;varying vec3 n,v;uniform vec3 c,q;uniform float hk,coat;void main(){vec3 N=normalize(n),E=normalize(v);float f=1.-abs(dot(N,E));float l=clamp(dot(N,normalize(vec3(-.45,.7,.55))),0.,1.);float r=pow(f,2.4);vec4 g=vec4(mix(c,q,.3)*(.62+.5*l+.3*r),.055+.1*l*l+.62*r);float h=clamp(hh.a*hk,0.,1.);vec3 hc=hh.rgb/max(hh.a,.001);gl_FragColor=vec4(mix(g.rgb,hc*(.72+.5*l+.25*r),h),max(g.a,h*.86)*(1.-coat));}`}),6);
 // marks: [{p:[x,y,z], r, c:[r,g,b], w}]
@@ -155,7 +155,7 @@ E.size=()=>{const f=E.force;E.W=f?f.w:stage.clientWidth;E.H=f?f.h:stage.clientHe
 const ro=new ResizeObserver(()=>E.size());ro.observe(stage);E.size();
 function draw(dt){
   const ez=k=>first?1:1-Math.exp(-dt*k);if(!still)T.value+=dt;else T.value=3;const t=T.value;E.T=t;inkPh.value+=still?0:dt*1.1;
-  if(fur&&coatU.value!==coatWas){coatWas=coatU.value;for(const q of E.points)q.p.copy(q.base).addScaledVector(q.off,coatWas)}
+  if(fur&&coatU.value!==coatWas){const seen=coatU.value>.004;for(const x of fur.parts)x.visible=seen;coatWas=coatU.value;for(const q of E.points)q.p.copy(q.base).addScaledVector(q.off,coatWas)}
   E.want=clear();E.dt=dt;App.frame&&App.frame(dt,t);const W=E.want;
   bg.lerp(tmp.set(E.bg),ez(2.5));accent.lerp(tmp.set(E.accent),ez(3));pool.material.color.copy(accent);lensU.value+=(E.lens-lensU.value)*ez(4);if(fur)coatU.value+=(E.coat-coatU.value)*ez(3);heatU.value+=(E.heatOn-heatU.value)*ez(5);baseU.value+=((E.lens?0:E.showCh)-baseU.value)*ez(5);ghostU.value+=(E.ghost-ghostU.value)*ez(5);
   for(const o of LINES){const w=W.org[o.k],O=orgs[o.k],h=W.ch[o.k],c=CH[o.k].u,on=w?w.on:0;
