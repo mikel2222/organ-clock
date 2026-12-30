@@ -1,0 +1,42 @@
+{
+  "name": "meridian-organ-clock-desktop",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "site": "node copy-site.js",
+    "start": "npm run site && electron app",
+    "installer": "npm run site && electron-builder --win --x64 --publish never"
+  },
+  "build": {
+    "appId": "app.meridian.organclock",
+    "productName": "Meridian Organ Clock",
+    "electronVersion": "45.8.3",
+    "electronLanguages": [
+      "en-US",
+      "en-GB"
+    ],
+    "directories": {
+      "app": "app",
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": "always",
+      "artifactName": "Meridian-Organ-Clock-Setup.exe",
+      "deleteAppDataOnUninstall": false,
+      "differentialPackage": false
+    },
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  }
+}

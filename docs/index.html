@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Meridian organ clock</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#23292c"><meta name="description" content="A traditional organ clock, 361 acupuncture points and a very good dog, in 3D.">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Organ clock">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="style.css">
+<meta property="og:title" content="Meridian organ clock"><meta property="og:description" content="A traditional organ clock, 361 acupuncture points and a very good dog, in 3D. Free, in your browser or as an app."><meta property="og:type" content="website">
+<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.installAsk=e;window.onInstallAsk&&onInstallAsk(e)})</script>
+</head><body data-mode="clock">
+<main>
+<div id="stage"><p id="load">Preparing the figure…</p></div>
+<div id="stage2" class="stage" hidden></div>
+<div id="pts"></div>
+<div id="fx" aria-hidden="true"></div>
+<header><nav aria-label="Modes"><button data-go="clock">Clock</button><button data-go="points">Points</button><button data-go="reflect">Reflect</button><button data-go="explore">Explore</button><button data-go="simulate">Simulate</button><button data-go="demonstrate">Demonstrate</button></nav></header>
+<button id="getBtn" class="btn" hidden aria-label="Get the app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.500-4.500M12 15l4.500-4.500M5 20h14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Get the app</span></button>
+<dialog id="get" aria-labelledby="getT"><div class="gethead"><h2 id="getT">Get the app</h2><button class="x" id="getX" aria-label="Close">×</button></div><div id="getWhat"></div><p class="soft small">Your journal, lessons and scores stay on your device. This is a guide to a tradition, not medical or veterinary advice. <a href="LICENCES.txt" target="_blank" rel="noopener">Licences</a></p></dialog>
+
+<p id="tag"></p>
+<div id="panel">
+
+<section data-mode="clock">
+ <div id="clockTop"><div id="han" lang="zh-Hant">肺</div><div style="margin-top:8px"><h1 id="name">Lung</h1><p id="when">3 to 5 am</p></div><button class="btn phone" id="more" aria-expanded="false">Details</button></div>
+ <div id="clockMore">
+  <div class="field"><h2>In the tradition</h2><p id="does"></p><dl class="facts" id="facts"></dl></div>
+  <div class="field sep"><h2>In modern anatomy</h2><p id="modern"></p></div>
+ </div>
+</section>
+
+<section data-mode="dog" hidden>
+ <div class="top"><h1>Mochi</h1><button class="btn phone fold">Hide</button></div>
+ <div class="field" aria-live="polite"><h2 id="gNow"></h2><p id="gDoes"></p></div>
+ <div class="field sep"><h2>Massage spots for this hour</h2><div id="gHour" class="spots"></div></div>
+ <div class="field sep"><h2>Good at any hour</h2><div id="gAny" class="spots"></div></div>
+ <div class="field sep"><h2>Before you start</h2><p>Check with your vet first. Don’t massage a dog with a fever, an injury, or pain or lumps nobody has looked at.</p><p>Keep the pressure light and stay off the spine itself. Stop if he moves away, licks his lips, yawns or turns to look at your hand.</p><p class="small soft">The hours and uses come from traditional medicine. They are not proven effects, and this is not a treatment for illness.</p></div>
+</section>
+
+<section data-mode="points" hidden>
+ <div class="top"><h1>Points</h1><button class="btn phone fold">Hide</button></div>
+ <div class="seg pTabs"><button data-v="points" aria-pressed="true">Browse</button><button data-v="quiz" aria-pressed="false">Quiz</button></div>
+ <input type="search" id="pFind" placeholder="Code, name or complaint" aria-label="Search points">
+ <div class="field"><label for="pKind">Kind of point</label><select id="pKind"></select></div>
+ <p class="soft" id="pCount" aria-live="polite"></p>
+ <div id="pList"></div>
+</section>
+
+<section data-mode="quiz" hidden>
+ <div class="top"><h1>Points</h1><button class="btn phone fold">Hide</button></div>
+ <div class="seg pTabs"><button data-v="points" aria-pressed="false">Browse</button><button data-v="quiz" aria-pressed="true">Quiz</button></div>
+ <div id="qBox" style="display:grid;gap:14px"></div>
+</section>
+
+<section data-mode="reflect" hidden>
+ <div class="top"><h1>Reflect</h1><button class="btn phone fold">Hide</button></div>
+ <div class="seg" id="rTabs"><button data-v="new" aria-pressed="true">New entry</button><button data-v="past" aria-pressed="false">Looking back</button></div>
+ <div id="rNew" style="display:grid;gap:18px">
+  <div class="field"><p>Choose a sensation, then paint it where you feel it.</p><div class="row" id="rSens" style="gap:6px"></div></div>
+  <div class="two"><div class="field"><label for="rStr">Strength</label><input type="range" id="rStr" min="1" max="3" step="1" value="2"></div><div class="field"><label for="rSize">Brush size</label><input type="range" id="rSize" min="2" max="9" step="1" value="4"></div></div>
+  <fieldset class="field"><legend>Mood</legend><div class="row" id="rMood" style="gap:6px"></div></fieldset>
+  <fieldset class="field"><legend>Energy right now</legend><div class="rate" id="rEnergy"></div><div class="ends"><span>Drained</span><span>Vibrant</span></div></fieldset>
+  <fieldset class="field"><legend>Last night’s sleep</legend><div class="rate" id="rSleep"></div><div class="ends"><span>Poor</span><span>Restful</span></div></fieldset>
+  <div class="two"><div class="field"><label for="rPrac">Practice</label><select id="rPrac"><option value="">None</option><option>Meditation</option><option>Qigong</option><option>Tai chi</option><option>Breathing</option><option>Yoga</option></select></div><div class="field"><label for="rMins">Minutes</label><input type="number" id="rMins" min="0" max="600" inputmode="numeric"></div></div>
+  <div class="field"><label for="rNote">Notes</label><textarea id="rNote" rows="3" placeholder="What did you notice?"></textarea></div>
+  <p class="small soft" id="rWhere"></p>
+ </div>
+ <div id="rPast" hidden style="display:grid;gap:16px"></div>
+</section>
+
+<section data-mode="explore" hidden>
+ <div class="top"><h1>Explore</h1><button class="btn phone fold">Hide</button></div>
+ <svg id="wheel" viewBox="-160 -160 320 320" role="group" aria-label="Five elements wheel"></svg>
+ <div class="field"><label for="xRel">Relationship</label><select id="xRel"></select></div>
+ <div id="xText" class="field" aria-live="polite"></div>
+ <div class="field sep"><h2 id="xName"></h2><dl class="facts" id="xFacts"></dl></div>
+</section>
+
+<section data-mode="simulate" hidden>
+ <div class="top"><h1>Simulate</h1><button class="btn phone fold">Hide</button></div>
+ <div class="field" id="sPreF"><label for="sPre">Start from a classic pattern</label><select id="sPre"></select></div>
+ <div class="field sep"><h2 id="sOrg"></h2><div class="row" id="sCond" style="gap:6px"></div></div>
+ <div class="field" id="sFaults"></div>
+ <div class="field sep" id="sLog"><h2>What follows, and why</h2><ol id="log" aria-live="polite"></ol></div>
+</section>
+
+<section data-mode="demonstrate" hidden>
+ <div class="top"><h1>Demonstrate</h1><button class="btn phone fold">Hide</button></div>
+ <div class="field"><label for="dPick">Lesson</label><select id="dPick"></select></div>
+ <div class="field"><label for="dTitle">Title</label><input type="text" id="dTitle" maxlength="90"></div>
+ <div class="field"><h2>Steps</h2><ol id="steps"></ol><div class="row"><button class="btn sm" id="dAdd">Add step</button><button class="btn sm" id="dView">Save this view</button></div></div>
+ <div class="field"><label for="dHead">Step heading</label><input type="text" id="dHead" maxlength="90"></div>
+ <div class="field"><label for="dNote">What to say</label><textarea id="dNote" rows="3"></textarea></div>
+ <div class="field"><label for="dSec">Seconds on screen: <output id="dSecV">6</output></label><input type="range" id="dSec" min="2" max="20" step="1" value="6"></div>
+ <div class="field sep"><h2>Draw on the body</h2><div class="row" id="dCol"></div><div class="row"><button class="btn sm" id="dUndo">Undo</button><button class="btn sm" id="dClear">Clear drawing</button></div><p class="small soft" id="dHint"></p></div>
+ <div class="field sep"><h2>Points</h2><input type="search" id="dFind" placeholder="Find a point, such as LI4 or Hegu" aria-label="Find a point"><div id="hits"></div></div>
+ <div class="field sep"><h2>Channels and organs</h2><div class="row"><button class="btn sm" id="dAllOn">Show all</button><button class="btn sm" id="dAllOff">Hide all</button></div><div id="dEyes"></div></div>
+ <button class="link" id="dDel" style="justify-self:start">Delete this lesson</button>
+</section>
+</div>
+
+<aside id="card" hidden aria-label="Point information"></aside>
+
+<div id="caption" hidden><div><b></b><p></p></div></div>
+
+<button id="dogBtn" aria-label="Open the dog section"><svg class="d" viewBox="0 0 64 64" aria-hidden="true"><path d="M48.2 57.8C47.7 57.9 46.9 57.7 46.4 57.7C45.8 57.7 45.7 57.8 45.1 57.8C44.5 57.8 43.4 57.7 42.9 57.6C42.4 57.5 42.1 57.3 41.9 57.1C41.7 56.9 41.7 56.8 41.7 56.6C41.7 56.4 41.7 56.3 41.9 56.1C42.1 55.8 42.6 55.7 43.0 55.3C43.4 54.9 44.1 54.3 44.3 53.7C44.6 53.1 44.7 52.3 44.8 51.7C44.8 51.1 44.8 50.7 44.7 50.4C44.6 50.0 44.5 49.9 44.2 49.7C43.9 49.5 43.3 49.2 42.8 48.9C42.3 48.5 42.1 48.1 41.2 47.5C40.3 47.0 38.9 45.7 37.6 45.5C36.4 45.3 35.9 46.0 33.7 46.1C31.5 46.2 25.9 45.9 24.2 46.0C22.6 46.1 24.0 45.9 23.9 46.5C23.9 47.2 23.9 49.2 23.8 50.0C23.8 50.8 23.7 50.9 23.5 51.3C23.4 51.6 23.2 52.0 22.9 52.2C22.6 52.5 22.1 52.4 21.8 52.8C21.5 53.3 21.5 54.2 21.2 54.9C20.9 55.6 20.5 56.7 20.2 57.2C19.8 57.7 19.5 57.7 19.0 57.8C18.5 57.9 17.8 57.7 17.3 57.7C16.8 57.7 16.6 57.8 15.9 57.8C15.3 57.8 14.0 57.7 13.4 57.6C12.9 57.5 12.7 57.2 12.6 57.1C12.4 56.9 12.4 56.8 12.4 56.6C12.4 56.5 12.3 56.4 12.6 56.1C13.0 55.7 14.2 54.9 14.6 54.5C15.0 54.1 14.9 54.5 15.0 53.7C15.1 52.9 15.3 51.0 15.3 49.7C15.4 48.5 15.4 47.1 15.4 46.0C15.4 44.9 15.2 43.8 15.2 43.3C15.1 42.8 15.5 43.3 14.9 42.8C14.3 42.4 12.3 41.5 11.5 40.8C10.7 40.1 10.6 39.7 10.0 38.7C9.5 37.8 8.7 36.1 8.3 34.9C7.8 33.8 7.4 32.5 7.1 31.7C6.9 30.8 7.0 30.6 6.9 30.0C6.9 29.3 6.9 28.3 7.0 27.7C7.1 27.1 7.6 26.6 7.6 26.3C7.5 26.0 6.8 26.2 6.5 26.1C6.3 25.9 6.1 25.8 6.0 25.6C5.9 25.4 5.8 25.2 5.8 25.0C5.9 24.7 6.2 24.3 6.1 24.1C6.1 23.8 5.7 23.6 5.6 23.4C5.4 23.2 5.6 23.0 5.4 22.8C5.2 22.6 4.7 22.5 4.4 22.2C4.2 21.9 4.0 21.2 4.0 20.9C3.9 20.6 4.0 20.6 4.2 20.4C4.3 20.3 4.2 20.2 4.8 20.0C5.4 19.8 7.4 19.4 7.9 19.1C8.5 18.9 8.2 19.0 8.2 18.7C8.3 18.5 8.1 18.0 8.2 17.6C8.4 17.2 8.8 16.6 9.0 16.3C9.3 15.9 9.6 15.7 10.0 15.4C10.4 15.1 11.2 14.8 11.6 14.5C11.9 14.1 11.9 14.2 11.9 13.3C11.9 12.4 11.5 9.9 11.4 9.0C11.4 8.1 11.5 8.2 11.5 8.0C11.6 7.7 11.6 7.6 11.8 7.5C11.9 7.4 12.1 7.4 12.2 7.5C12.3 7.6 12.4 7.3 12.6 8.0C12.8 8.8 13.3 11.2 13.5 12.0C13.7 12.7 13.6 13.0 13.8 12.4C14.1 11.8 14.8 9.4 15.1 8.6C15.4 7.8 15.6 7.7 15.8 7.5C15.9 7.3 16.0 7.4 16.1 7.4C16.2 7.4 16.3 7.4 16.4 7.5C16.5 7.7 16.4 7.1 16.7 8.1C16.9 9.2 17.3 12.4 17.6 13.7C17.9 15.0 17.9 15.4 18.3 16.1C18.7 16.8 19.2 16.7 20.1 17.9C21.0 19.2 23.0 22.5 23.8 23.6C24.5 24.6 24.1 24.0 24.5 24.3C24.9 24.7 25.2 25.0 26.3 25.6C27.4 26.1 30.0 27.4 30.9 27.8C31.8 28.1 31.2 27.9 31.7 27.8C32.2 27.8 32.9 27.5 33.9 27.5C35.0 27.4 36.7 27.6 38.1 27.6C39.4 27.5 40.7 27.1 41.8 27.1C42.9 27.1 44.2 27.3 44.8 27.3C45.4 27.3 45.0 27.5 45.2 27.1C45.5 26.7 46.0 25.5 46.2 24.9C46.5 24.3 46.5 24.0 46.5 23.6C46.5 23.2 46.4 22.7 46.3 22.5C46.2 22.2 46.0 22.2 45.9 22.1C45.7 22.0 45.9 21.8 45.3 22.0C44.7 22.2 43.0 22.9 42.4 23.1C41.8 23.3 42.0 23.1 41.7 23.0C41.5 23.0 41.2 22.9 40.9 22.7C40.7 22.5 40.4 22.3 40.3 22.1C40.1 21.8 40.0 22.1 39.9 21.4C39.9 20.8 39.7 19.0 39.7 18.2C39.8 17.4 39.9 16.9 40.1 16.4C40.2 16.0 39.8 16.1 40.7 15.4C41.7 14.7 44.5 12.8 45.6 12.3C46.8 11.7 47.0 12.0 47.6 12.0C48.2 12.0 48.2 11.9 49.2 12.3C50.2 12.7 52.3 13.7 53.7 14.6C55.0 15.5 56.4 16.9 57.2 17.7C57.9 18.5 57.8 18.7 57.9 19.3C58.1 19.9 58.3 20.6 58.3 21.4C58.3 22.1 58.3 22.9 58.2 23.7C58.0 24.4 57.8 25.3 57.5 25.8C57.3 26.4 57.0 26.5 56.7 26.9C56.5 27.4 56.2 28.1 55.9 28.5C55.7 28.9 55.6 29.0 55.3 29.2C55.0 29.5 55.0 29.5 54.2 30.0C53.4 30.4 51.1 31.3 50.5 31.6C49.8 32.0 50.1 31.5 50.2 31.9C50.3 32.3 50.5 33.0 50.9 33.9C51.3 34.7 52.3 36.2 52.6 37.0C53.0 37.8 52.9 38.2 52.9 38.7C53.0 39.2 53.0 39.6 52.9 40.1C52.9 40.6 52.9 40.9 52.7 41.5C52.5 42.1 52.2 42.9 51.7 43.7C51.3 44.4 50.3 45.6 50.1 46.1C49.8 46.6 50.0 46.4 50.3 46.7C50.5 47.0 51.2 47.4 51.4 47.8C51.6 48.1 51.9 47.5 51.7 48.9C51.4 50.2 50.4 54.5 50.0 55.9C49.6 57.3 49.7 56.8 49.4 57.1C49.1 57.4 48.7 57.7 48.2 57.8z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg><svg class="h" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="14" r="7"/><path d="M32 23v17M14 30q9-4 18-6 9 2 18 6M32 40l-8 16M32 40l8 16" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div id="dock">
+<div data-mode="clock">
+ <div class="row acts"><output id="time">00:00</output><button class="btn" id="now" aria-pressed="true">Now</button><button class="btn" id="play" aria-pressed="false">Play day</button><button class="btn" id="close" aria-pressed="false">Organs</button><button class="btn" id="all" aria-pressed="false">Channels</button><button class="btn" id="anat" aria-pressed="false">Anatomy</button></div>
+ <div id="strip" class="strip" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="1439"></div>
+</div>
+<div data-mode="dog" hidden><div class="row acts"><output id="gTime">00:00</output><button class="btn" id="gNowB" aria-pressed="true">Now</button><button class="btn" id="gPlay" aria-pressed="false">Play day</button><div class="seg" id="gCoat" role="group" aria-label="Coat"><button data-v="1" aria-pressed="true">Fur</button><button data-v=".45" aria-pressed="false">Half</button><button data-v="0" aria-pressed="false">Glass</button></div><button class="btn" id="gAll" aria-pressed="false">Channels</button></div><div class="strip clockstrip" id="gStrip" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="1439"></div></div>
+<div data-mode="points" hidden><div class="row acts"><button class="btn" id="pAll">All points</button><button class="btn" id="pFlip">Turn around</button></div><div class="strip" id="pStrip"></div></div>
+<div data-mode="quiz" hidden><div class="row acts" id="qDock"></div></div>
+<div data-mode="reflect" hidden>
+ <div class="row acts" id="rTools"><div class="seg" id="rTool"><button data-v="paint" aria-pressed="true">Paint</button><button data-v="erase" aria-pressed="false">Erase</button><button data-v="turn" aria-pressed="false">Turn</button></div><button class="btn" id="rFlip">See back</button><button class="btn" id="rUndo">Undo</button><button class="btn" id="rClear">Clear</button><button class="btn go" id="rSave">Save entry</button></div>
+ <div id="rPlayer" hidden><div class="row acts"><button class="btn" id="rPlay" aria-pressed="false">Replay</button><button class="btn" id="rAll" aria-pressed="false">All together</button><button class="btn" id="rFlip2">See back</button><span id="rNow" class="soft"></span></div><input type="range" id="rSeek" min="0" max="0" step="1" aria-label="Entry"></div>
+</div>
+<div data-mode="explore" hidden><div class="row acts"><button class="btn" id="xPlay">Pause</button><button class="btn" id="xSound" aria-pressed="false">Sound</button><button class="btn" id="xClose" aria-pressed="true">Close-up</button></div><div class="strip" id="xStrip"></div></div>
+<div data-mode="simulate" hidden><div class="row acts"><button class="btn" id="sPlay">Pause</button><button class="btn" id="sFast" aria-pressed="false">Faster</button><button class="btn" id="sHelp" aria-pressed="false">Apply classic principle</button><button class="btn" id="sReset">Start again</button><button class="btn" id="sClose" aria-pressed="false">Close-up</button></div><div class="strip" id="sStrip"></div></div>
+<div data-mode="demonstrate" hidden><div class="row acts" style="margin-bottom:4px"><button class="btn go" id="dPlay">Play lesson</button><div class="seg" id="dTool"><button data-v="turn" aria-pressed="true">Turn</button><button data-v="draw" aria-pressed="false">Draw</button><button data-v="path" aria-pressed="false">Pathway</button></div><button class="btn" id="dPic">Export image</button><button class="btn" id="dVid">Export video</button></div></div>
+<p id="note" class="soft" style="font-size:13px;margin-top:8px"></p>
+</div>
+<div id="rec" hidden><h2 id="recT"></h2><p id="recP" class="soft"></p><div class="row"><button class="btn go" id="recSave" hidden>Save video</button><button class="btn" id="recStop">Cancel</button></div></div>
+<p id="toast" role="status" hidden></p>
+</main>
+<script src="three.min.js"></script>
+<script src="anatomy.js"></script>
+<script src="data.js"></script>
+<script src="pointdata.js"></script>
+<script src="model.js"></script>
+<script src="engine.js"></script>
+<script src="coat.js"></script>
+<script src="store.js"></script>
+<script src="clock.js"></script>
+<script src="points.js"></script>
+<script src="quiz.js"></script>
+<script src="reflect.js"></script>
+<script src="explore.js"></script>
+<script src="simulate.js"></script>
+<script src="demonstrate.js"></script>
+<script src="dog.js"></script>
+<script src="main.js"></script>
+<script src="getapp.js"></script>
+<script>if("serviceWorker"in navigator&&isSecureContext&&location.protocol!=="app:")navigator.serviceWorker.register("sw.js")</script>
+</body></html>
